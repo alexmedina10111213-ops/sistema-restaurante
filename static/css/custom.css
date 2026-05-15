@@ -1,0 +1,10 @@
+/* Scrollbar personalizado */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #f1f1f1; }
+::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
+
+/* Transiciones suaves en sidebar */
+aside a { transition: all 0.15s ease; }
+
+/* Fix para tablas en móvil */
+.overflow-x-auto { -webkit-overflow-scrolling: touch; }

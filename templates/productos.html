@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% block title %}Productos{% endblock %}
+{% block content %}
+<div class="flex items-center justify-between mb-6">
+  <h2 class="text-2xl font-bold text-gray-800">🍕 Gestión de Productos</h2>
+  <button onclick="document.getElementById('modalCrear').classList.remove('hidden')"
+          class="bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-semibold px-4 py-2 rounded-lg transition">
+    + Nuevo Producto
+  </button>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+  <table class="w-full text-sm">
+    <thead class="bg-gray-50">
+      <tr>
+        <th class="text-left px-4 py-3 text-gray-500">Nombre</th>
+        <th class="text-left px-4 py-3 text-gray-500">Categoría</th>
+        <th class="text-right px-4 py-3 text-gray-500">Precio</th>
+        <th class="text-center px-4 py-3 text-gray-500">Estado</th>
+        <th class="text-center px-4 py-3 text-gray-500">Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in productos %}
+      <tr class="border-t border-gray-50 hover:bg-gray-50">
+        <td class="px-4 py-3 font-medium text-gray-800">{{ p.nombre }}</td>
+        <td class="px-4 py-3 text-gray-500">{{ p.categoria or '—' }}</td>
+        <td class="px-4 py-3 text-right font-semibold text-green-600">S/ {{ "%.2f"|format(p.precio) }}</td>
+        <td class="px-4 py-3 text-center">
+          <span class="px-2 py-0.5 rounded-full text-xs font-medium
+            {% if p.activo %}bg-green-100 text-green-700{% else %}bg-red-100 text-red-600{% endif %}">
+            {{ 'Activo' if p.activo else 'Inactivo' }}
+          </span>
+        </td>
+        <td class="px-4 py-3 text-center">
+          <button onclick="abrirEditar({{ p.id }}, '{{ p.nombre }}', '{{ p.descripcion or '' }}', {{ p.precio }}, '{{ p.categoria or '' }}', {{ p.activo }})"
+                  class="text-blue-500 hover:text-blue-700 mr-3 text-xs font-medium">Editar</button>
+          <form method="POST" action="{{ url_for('productos.eliminar', pid=p.id) }}" class="inline"
+                onsubmit="return confirm('¿Eliminar producto?')">
+            <button type="submit" class="text-red-500 hover:text-red-700 text-xs font-medium">Eliminar</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="px-4 py-8 text-center text-gray-400">No hay productos registrados</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Modal Crear -->
+<div id="modalCrear" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+  <div class="bg-white rounded-xl p-6 w-full max-w-md shadow-xl">
+    <h3 class="font-bold text-gray-800 mb-4">Nuevo Producto</h3>
+    <form method="POST" action="{{ url_for('productos.crear') }}" class="space-y-3">
+      <input type="text" name="nombre" placeholder="Nombre del producto" required
+             class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-300">
+      <textarea name="descripcion" placeholder="Descripción (opcional)" rows="2"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-300"></textarea>
+      <input type="number" name="precio" placeholder="Precio (S/)" step="0.01" min="0.01" required
+             class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-300">
+      <input type="text" name="categoria" placeholder="Categoría (ej: Platos, Bebidas)"
+             class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-300">
+      <div class="flex gap-2 pt-2">
+        <button type="button" onclick="document.getElementById('modalCrear').classList.add('hidden')"
+                class="flex-1 border border-gray-300 py-2 rounded-lg text-sm">Cancelar</button>
+        <button type="submit"
+                class="flex-1 bg-yellow-400 hover:bg-yellow-500 font-semibold py-2 rounded-lg text-sm">Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Editar -->
+<div id="modalEditar" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+  <div class="bg-white rounded-xl p-6 w-full max-w-md shadow-xl">
+    <h3 class="font-bold text-gray-800 mb-4">Editar Producto</h3>
+    <form id="formEditar" method="POST" class="space-y-3">
+      <input type="text" name="nombre" id="editNombre" placeholder="Nombre" required
+             class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-300">
+      <textarea name="descripcion" id="editDesc" placeholder="Descripción" rows="2"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-300"></textarea>
+      <input type="number" name="precio" id="editPrecio" step="0.01" min="0.01" required
+             class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-300">
+      <input type="text" name="categoria" id="editCategoria"
+             class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-300">
+      <label class="flex items-center gap-2 text-sm text-gray-600">
+        <input type="checkbox" name="activo" id="editActivo"> Activo
+      </label>
+      <div class="flex gap-2 pt-2">
+        <button type="button" onclick="document.getElementById('modalEditar').classList.add('hidden')"
+                class="flex-1 border border-gray-300 py-2 rounded-lg text-sm">Cancelar</button>
+        <button type="submit"
+                class="flex-1 bg-yellow-400 hover:bg-yellow-500 font-semibold py-2 rounded-lg text-sm">Actualizar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function abrirEditar(id, nombre, desc, precio, cat, activo) {
+  document.getElementById('formEditar').action = `/productos/editar/${id}`;
+  document.getElementById('editNombre').value = nombre;
+  document.getElementById('editDesc').value = desc;
+  document.getElementById('editPrecio').value = precio;
+  document.getElementById('editCategoria').value = cat;
+  document.getElementById('editActivo').checked = activo == 1;
+  document.getElementById('modalEditar').classList.remove('hidden');
+}
+</script>
+{% endblock %}

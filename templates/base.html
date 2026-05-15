@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}La Mina Itana{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/custom.css') }}">
+</head>
+<body class="bg-gray-100 min-h-screen flex">
+
+  {% if session.usuario_id %}
+  <aside class="w-64 bg-gray-900 text-white min-h-screen flex flex-col fixed left-0 top-0 z-10">
+    <div class="p-6 border-b border-gray-700">
+      <h1 class="text-xl font-bold text-yellow-400">🍽️ La Mina Itana</h1>
+      <p class="text-xs text-gray-400 mt-1">{{ session.nombre }}</p>
+      <span class="text-xs px-2 py-0.5 rounded {% if session.rol == 'admin' %}bg-red-700 text-red-100{% else %}bg-blue-700 text-blue-100{% endif %}">
+        {{ session.rol }}
+      </span>
+    </div>
+    <nav class="flex-1 p-4 space-y-1">
+      <a href="{{ url_for('ventas.index') }}"
+         class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-700 transition
+                {% if request.endpoint and 'ventas' in request.endpoint %}bg-gray-700{% endif %}">
+        🧾 Ventas
+      </a>
+      {% if session.rol == 'admin' %}
+      <a href="{{ url_for('dashboard.index') }}"
+         class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-700 transition
+                {% if request.endpoint == 'dashboard.index' %}bg-gray-700{% endif %}">
+        📊 Dashboard
+      </a>
+      <a href="{{ url_for('productos.index') }}"
+         class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-700 transition
+                {% if request.endpoint and 'productos' in request.endpoint %}bg-gray-700{% endif %}">
+        🍕 Productos
+      </a>
+      <a href="{{ url_for('usuarios.index') }}"
+         class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-700 transition
+                {% if request.endpoint and 'usuarios' in request.endpoint %}bg-gray-700{% endif %}">
+        👥 Usuarios
+      </a>
+      <a href="{{ url_for('egresos.index') }}"
+         class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-700 transition
+                {% if request.endpoint and 'egresos' in request.endpoint %}bg-gray-700{% endif %}">
+        💸 Egresos
+      </a>
+      {% endif %}
+    </nav>
+    <div class="p-4 border-t border-gray-700">
+      <a href="{{ url_for('auth.logout') }}"
+         class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-red-700 transition text-red-300 hover:text-white">
+        🚪 Cerrar sesión
+      </a>
+    </div>
+  </aside>
+  <main class="ml-64 flex-1 p-6">
+  {% else %}
+  <main class="flex-1">
+  {% endif %}
+
+    {% if request.endpoint != 'auth.login' %}
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="mb-4 space-y-2 p-6">
+            {% for category, message in messages %}
+              <div class="px-4 py-3 rounded-lg text-sm font-medium
+                {% if category == 'success' %}bg-green-100 text-green-800 border border-green-200
+                {% elif category == 'danger' %}bg-red-100 text-red-800 border border-red-200
+                {% elif category == 'warning' %}bg-yellow-100 text-yellow-800 border border-yellow-200
+                {% else %}bg-blue-100 text-blue-800 border border-blue-200{% endif %}">
+                {{ message }}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+</body>
+</html>

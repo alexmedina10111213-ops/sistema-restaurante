@@ -1,0 +1,532 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — La Mina Itana{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+  <div>
+    <h2 class="text-2xl font-bold text-gray-800">📊 Dashboard</h2>
+    <p class="text-gray-500 text-sm mt-1">Analítica de ventas en tiempo real</p>
+  </div>
+
+  <!-- Segmentadores -->
+  <div class="flex flex-wrap gap-2 items-center">
+    <select id="filtroAnio" onchange="actualizarDashboard()"
+            class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-yellow-400">
+      {% for a in anios %}
+      <option value="{{ a }}" {% if a == anio_actual %}selected{% endif %}>{{ a }}</option>
+      {% endfor %}
+    </select>
+
+    <select id="filtroMes" onchange="actualizarDashboard()"
+            class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-yellow-400">
+      <option value="">Todo el año</option>
+      <option value="1"  {% if mes_actual==1  %}selected{% endif %}>Enero</option>
+      <option value="2"  {% if mes_actual==2  %}selected{% endif %}>Febrero</option>
+      <option value="3"  {% if mes_actual==3  %}selected{% endif %}>Marzo</option>
+      <option value="4"  {% if mes_actual==4  %}selected{% endif %}>Abril</option>
+      <option value="5"  {% if mes_actual==5  %}selected{% endif %}>Mayo</option>
+      <option value="6"  {% if mes_actual==6  %}selected{% endif %}>Junio</option>
+      <option value="7"  {% if mes_actual==7  %}selected{% endif %}>Julio</option>
+      <option value="8"  {% if mes_actual==8  %}selected{% endif %}>Agosto</option>
+      <option value="9"  {% if mes_actual==9  %}selected{% endif %}>Septiembre</option>
+      <option value="10" {% if mes_actual==10 %}selected{% endif %}>Octubre</option>
+      <option value="11" {% if mes_actual==11 %}selected{% endif %}>Noviembre</option>
+      <option value="12" {% if mes_actual==12 %}selected{% endif %}>Diciembre</option>
+    </select>
+
+    <button onclick="exportarReporte()"
+            class="bg-white border border-gray-300 text-gray-600 px-3 py-2 rounded-lg text-sm hover:bg-gray-50 shadow-sm flex items-center gap-1">
+      ⬇ Exportar
+    </button>
+  </div>
+</div>
+
+<!-- KPIs -->
+<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
+  <div class="lg:col-span-2 bg-gradient-to-br from-green-400 to-emerald-600 text-white rounded-xl p-4 shadow">
+    <p class="text-xs font-semibold uppercase tracking-wide opacity-80">Venta Total</p>
+    <p class="text-3xl font-bold mt-1" id="kpiVentaTotal">—</p>
+    <p class="text-xs opacity-70 mt-1" id="kpiNumVentas">— ventas</p>
+  </div>
+  <div class="bg-gradient-to-br from-red-400 to-rose-600 text-white rounded-xl p-4 shadow">
+    <p class="text-xs font-semibold uppercase tracking-wide opacity-80">Egresos</p>
+    <p class="text-2xl font-bold mt-1" id="kpiEgresos">—</p>
+  </div>
+  <div class="bg-gradient-to-br from-blue-400 to-indigo-600 text-white rounded-xl p-4 shadow">
+    <p class="text-xs font-semibold uppercase tracking-wide opacity-80">Balance</p>
+    <p class="text-2xl font-bold mt-1" id="kpiBalance">—</p>
+  </div>
+  <div class="bg-white border border-gray-100 rounded-xl p-4 shadow-sm">
+    <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Venta Promedio</p>
+    <p class="text-2xl font-bold text-yellow-600 mt-1" id="kpiTicket">—</p>
+  </div>
+  <div class="bg-white border border-gray-100 rounded-xl p-4 shadow-sm">
+    <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Venta Máx.</p>
+    <p class="text-2xl font-bold text-purple-600 mt-1" id="kpiMax">—</p>
+  </div>
+</div>
+
+<!-- Fila 1: Barras mensuales + Líneas diarias -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
+  <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="font-semibold text-gray-700">📅 Ventas Mensuales</h3>
+      <span class="text-xs text-gray-400" id="lblAnioMensual"></span>
+    </div>
+    <canvas id="chartMensual" height="220"></canvas>
+  </div>
+  <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="font-semibold text-gray-700">📈 Ventas Diarias</h3>
+      <span class="text-xs text-gray-400" id="lblMesDiario"></span>
+    </div>
+    <canvas id="chartDiario" height="220"></canvas>
+  </div>
+</div>
+
+<!-- Fila 2: Dona tipo pago + Barras categoría ventas + Barras usuario -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-5">
+  <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 flex flex-col">
+    <h3 class="font-semibold text-gray-700 mb-3">💳 Ventas por Tipo de Pago</h3>
+    <div class="flex-1 flex items-center justify-center">
+      <canvas id="chartTipoPago" height="240"></canvas>
+    </div>
+  </div>
+  <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+    <h3 class="font-semibold text-gray-700 mb-3">🍽️ Ventas por Categoría</h3>
+    <canvas id="chartCategoria" height="240"></canvas>
+  </div>
+  <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+    <h3 class="font-semibold text-gray-700 mb-3">👤 Ventas por Cajero</h3>
+    <canvas id="chartUsuario" height="240"></canvas>
+  </div>
+</div>
+
+<!-- Fila 3: Egresos por Categoría (dona pequeña) + Tabla detalle -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+  <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+    <h3 class="font-semibold text-gray-700 mb-3">💸 Egresos por Categoría</h3>
+    <!-- Contenedor con altura fija para que la dona no crezca -->
+    <div class="flex items-center justify-center" style="height:240px;">
+      <canvas id="chartEgresosCategoria"></canvas>
+    </div>
+  </div>
+  <!-- Tabla resumen -->
+  <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 flex flex-col">
+    <h3 class="font-semibold text-gray-700 mb-3">📋 Detalle de Egresos</h3>
+    <div class="flex-1 overflow-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b border-gray-100">
+            <th class="text-left py-2 text-gray-500 font-medium">Categoría</th>
+            <th class="text-right py-2 text-gray-500 font-medium">Total</th>
+            <th class="text-right py-2 text-gray-500 font-medium">%</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyEgresos">
+          <tr><td colspan="3" class="py-6 text-center text-gray-400">Cargando...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+const COLORS = {
+  green:  '#22c55e',
+  red:    '#ef4444',
+  blue:   '#3b82f6',
+  yellow: '#eab308',
+  purple: '#8b5cf6',
+  orange: '#f97316',
+  teal:   '#14b8a6',
+  pink:   '#ec4899',
+};
+const PALETTE = Object.values(COLORS);
+
+const fmtSol = v => 'S/ ' + parseFloat(v).toLocaleString('es-PE', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+let charts = {};
+function crearOActualizar(id, config) {
+  if (charts[id]) charts[id].destroy();
+  charts[id] = new Chart(document.getElementById(id), config);
+}
+
+function getParams() {
+  const anio = document.getElementById('filtroAnio').value;
+  const mes  = document.getElementById('filtroMes').value;
+  let qs = `anio=${anio}`;
+  if (mes) qs += `&mes=${mes}`;
+  return { anio, mes, qs };
+}
+
+async function cargarKPIs(qs) {
+  const r = await fetch(`/api/dashboard/kpis?${qs}`);
+  const d = await r.json();
+  document.getElementById('kpiVentaTotal').textContent = fmtSol(d.total_ventas);
+  document.getElementById('kpiNumVentas').textContent  = d.num_ventas + ' ventas';
+  document.getElementById('kpiEgresos').textContent    = fmtSol(d.total_egresos);
+  const balEl = document.getElementById('kpiBalance');
+  balEl.textContent = fmtSol(d.balance);
+  balEl.style.color = d.balance >= 0 ? '#fff' : '#fca5a5';
+  document.getElementById('kpiTicket').textContent = fmtSol(d.ticket_promedio);
+  document.getElementById('kpiMax').textContent    = fmtSol(d.venta_maxima);
+}
+
+async function cargarMensual(anio, qs) {
+  document.getElementById('lblAnioMensual').textContent = anio;
+  const r = await fetch(`/api/dashboard/ventas-mensuales?${qs}`);
+  const d = await r.json();
+  crearOActualizar('chartMensual', {
+    type: 'bar',
+    data: {
+      labels: d.map(x => x.mes),
+      datasets: [{
+        label: 'Ventas S/',
+        data: d.map(x => x.total_ventas),
+        backgroundColor: COLORS.green + 'bb',
+        borderColor: COLORS.green,
+        borderWidth: 1,
+        borderRadius: 6,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => fmtSol(ctx.raw) } }
+      },
+      scales: { y: { beginAtZero: true, ticks: { callback: v => 'S/ ' + v.toLocaleString('es-PE') }}}
+    }
+  });
+}
+
+async function cargarDiario(anio, mes, qs) {
+  const meses = ['','Enero','Febrero','Marzo','Abril','Mayo','Junio',
+                 'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  document.getElementById('lblMesDiario').textContent = mes ? meses[mes] + ' ' + anio : anio;
+  const efectivaMes = mes || new Date().getMonth() + 1;
+  const r = await fetch(`/api/dashboard/ventas-diarias?anio=${anio}&mes=${efectivaMes}`);
+  const d = await r.json();
+  const dias = Array.from({length: 31}, (_, i) => i + 1);
+  const map  = {};
+  d.forEach(x => { map[x.dia] = x.total_ventas; });
+  crearOActualizar('chartDiario', {
+    type: 'line',
+    data: {
+      labels: dias,
+      datasets: [{
+        label: 'Ventas S/',
+        data: dias.map(i => map[i] || 0),
+        borderColor: COLORS.green,
+        backgroundColor: COLORS.green + '22',
+        tension: 0.4, fill: true,
+        pointRadius: 3,
+        pointBackgroundColor: COLORS.green,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => fmtSol(ctx.raw) } }
+      },
+      scales: { y: { beginAtZero: true, ticks: { callback: v => 'S/ ' + v.toLocaleString('es-PE') }}}
+    }
+  });
+}
+
+async function cargarTipoPago(qs) {
+  const r = await fetch(`/api/dashboard/tipo-pago?${qs}`);
+  const d = await r.json();
+  const coloresPago = {
+    'Efectivo': COLORS.green,
+    'Tarjeta':  COLORS.blue,
+    'Yape':     COLORS.purple,
+    'Plin':     COLORS.teal,
+  };
+  const total = d.reduce((s, x) => s + x.total_ventas, 0);
+
+  const pctPlugin = {
+    id: 'doughnutPct',
+    afterDatasetDraw(chart) {
+      const { ctx, data } = chart;
+      ctx.save();
+      data.datasets.forEach((dataset, di) => {
+        chart.getDatasetMeta(di).data.forEach((arc, i) => {
+          const pct = total > 0 ? (dataset.data[i] / total * 100) : 0;
+          if (pct < 3) return;
+          const { x, y } = arc.tooltipPosition();
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold 13px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(pct.toFixed(1) + '%', x, y);
+        });
+      });
+      ctx.restore();
+    }
+  };
+
+  crearOActualizar('chartTipoPago', {
+    type: 'doughnut',
+    plugins: [pctPlugin],
+    data: {
+      labels: d.map(x => x.tipo_pago),
+      datasets: [{
+        data: d.map(x => x.total_ventas),
+        backgroundColor: d.map(x => coloresPago[x.tipo_pago] || COLORS.orange),
+        borderWidth: 2,
+        hoverOffset: 8,
+      }]
+    },
+    options: {
+      responsive: true,
+      cutout: '55%',
+      plugins: {
+        legend: { position: 'bottom', labels: { padding: 12, font: { size: 12 } } },
+        tooltip: { callbacks: {
+          label: ctx => {
+            const pct = total > 0 ? (ctx.raw / total * 100).toFixed(1) : '0.0';
+            return ` ${ctx.label}: ${fmtSol(ctx.raw)} (${pct}%)`;
+          }
+        }}
+      }
+    }
+  });
+}
+
+async function cargarCategoria(qs) {
+  const r = await fetch(`/api/dashboard/categoria?${qs}`);
+  const d = await r.json();
+  if (!d || d.length === 0) {
+    const canvas = document.getElementById('chartCategoria');
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#9ca3af';
+    ctx.font = '14px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Sin datos para el período', canvas.width / 2, 80);
+    return;
+  }
+  const coloresCat = [COLORS.orange, COLORS.purple, COLORS.teal, COLORS.pink, COLORS.yellow];
+  crearOActualizar('chartCategoria', {
+    type: 'bar',
+    data: {
+      labels: d.map(x => x.categoria),
+      datasets: [{
+        label: 'Ventas S/',
+        data: d.map(x => parseFloat(x.total_ventas)),
+        backgroundColor: d.map((_, i) => coloresCat[i % coloresCat.length] + 'cc'),
+        borderColor:     d.map((_, i) => coloresCat[i % coloresCat.length]),
+        borderWidth: 1,
+        borderRadius: 6,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => ` ${fmtSol(ctx.raw)}  (${d[ctx.dataIndex].total_unidades} uds.)` } }
+      },
+      scales: {
+        x: { beginAtZero: true, ticks: { callback: v => 'S/ ' + parseInt(v).toLocaleString('es-PE') } },
+        y: { ticks: { font: { size: 12 } } }
+      }
+    }
+  });
+}
+
+async function cargarUsuario(qs) {
+  const r = await fetch(`/api/dashboard/por-usuario?${qs}`);
+  const d = await r.json();
+  crearOActualizar('chartUsuario', {
+    type: 'bar',
+    data: {
+      labels: d.map(x => x.cajero),
+      datasets: [{
+        label: 'Ventas S/',
+        data: d.map(x => x.total_ventas),
+        backgroundColor: COLORS.blue + 'bb',
+        borderColor: COLORS.blue,
+        borderWidth: 1,
+        borderRadius: 6,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => `${fmtSol(ctx.raw)} (${d[ctx.dataIndex].num_ventas} ventas)` } }
+      },
+      scales: { y: { beginAtZero: true, ticks: { callback: v => 'S/ ' + v.toLocaleString('es-PE') } } }
+    }
+  });
+}
+
+// ── Egresos por Categoría (dona tamaño controlado) ────────────────────────
+async function cargarEgresosCategoria(qs) {
+  const r = await fetch(`/api/dashboard/egresos-categoria?${qs}`);
+  const d = await r.json();
+  const tbody = document.getElementById('tbodyEgresos');
+  const canvas = document.getElementById('chartEgresosCategoria');
+  const ctx2d = canvas.getContext('2d');
+
+  if (!d || d.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="3" class="py-6 text-center text-gray-400">Sin egresos para el período</td></tr>';
+    if (charts['chartEgresosCategoria']) {
+      charts['chartEgresosCategoria'].destroy();
+      delete charts['chartEgresosCategoria'];
+    }
+    ctx2d.clearRect(0, 0, canvas.width, canvas.height);
+    ctx2d.fillStyle = '#9ca3af';
+    ctx2d.font = '14px sans-serif';
+    ctx2d.textAlign = 'center';
+    ctx2d.fillText('Sin egresos para el período', canvas.parentElement.offsetWidth / 2, 110);
+    return;
+  }
+
+  const coloresEgresos = [COLORS.red, COLORS.orange, COLORS.yellow, COLORS.purple, COLORS.teal, COLORS.pink, COLORS.blue];
+  const totalEgresos = d.reduce((s, x) => s + x.total, 0);
+
+  // Tabla
+  tbody.innerHTML = d.map((x, i) => {
+    const pct = totalEgresos > 0 ? (x.total / totalEgresos * 100).toFixed(1) : '0.0';
+    const color = coloresEgresos[i % coloresEgresos.length];
+    return `<tr class="border-b border-gray-50 hover:bg-gray-50">
+      <td class="py-2">
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full inline-block shrink-0" style="background:${color}"></span>
+          <span class="text-gray-700">${x.categoria}</span>
+        </div>
+      </td>
+      <td class="py-2 text-right font-semibold text-red-500">${fmtSol(x.total)}</td>
+      <td class="py-2 text-right text-gray-400">${pct}%</td>
+    </tr>`;
+  }).join('');
+  tbody.innerHTML += `<tr class="border-t-2 border-gray-200">
+    <td class="py-2 font-semibold text-gray-700">Total</td>
+    <td class="py-2 text-right font-bold text-red-600">${fmtSol(totalEgresos)}</td>
+    <td class="py-2 text-right text-gray-500">100%</td>
+  </tr>`;
+
+  // Plugin porcentajes
+  const pctPluginEgresos = {
+    id: 'doughnutPctEgresos',
+    afterDatasetDraw(chart) {
+      const { ctx, data } = chart;
+      ctx.save();
+      data.datasets.forEach((dataset, di) => {
+        chart.getDatasetMeta(di).data.forEach((arc, i) => {
+          const pct = totalEgresos > 0 ? (dataset.data[i] / totalEgresos * 100) : 0;
+          if (pct < 5) return;
+          const { x, y } = arc.tooltipPosition();
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold 11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(pct.toFixed(1) + '%', x, y);
+        });
+      });
+      ctx.restore();
+    }
+  };
+
+  crearOActualizar('chartEgresosCategoria', {
+    type: 'doughnut',
+    plugins: [pctPluginEgresos],
+    data: {
+      labels: d.map(x => x.categoria),
+      datasets: [{
+        data: d.map(x => x.total),
+        backgroundColor: d.map((_, i) => coloresEgresos[i % coloresEgresos.length] + 'dd'),
+        borderColor: d.map((_, i) => coloresEgresos[i % coloresEgresos.length]),
+        borderWidth: 2,
+        hoverOffset: 8,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,  // <-- clave: respeta el contenedor div con height fijo
+      cutout: '55%',
+      plugins: {
+        legend: { position: 'bottom', labels: { padding: 8, font: { size: 11 }, boxWidth: 12 } },
+        tooltip: {
+          callbacks: {
+            label: ctx => {
+              const pct = totalEgresos > 0 ? (ctx.raw / totalEgresos * 100).toFixed(1) : '0.0';
+              return ` ${ctx.label}: ${fmtSol(ctx.raw)} (${pct}%)`;
+            }
+          }
+        }
+      }
+    }
+  });
+}
+
+async function actualizarDashboard() {
+  const { anio, mes, qs } = getParams();
+  await Promise.all([
+    cargarKPIs(qs),
+    cargarMensual(anio, qs),
+    cargarDiario(anio, mes, qs),
+    cargarTipoPago(qs),
+    cargarCategoria(qs),
+    cargarUsuario(qs),
+    cargarEgresosCategoria(qs),
+  ]);
+}
+
+function exportarReporte() {
+  const { anio, mes } = getParams();
+  const meses = ['','Enero','Febrero','Marzo','Abril','Mayo','Junio',
+                 'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const periodo = mes ? `${meses[mes]} ${anio}` : `Año ${anio}`;
+  const vt = document.getElementById('kpiVentaTotal').textContent;
+  const eg = document.getElementById('kpiEgresos').textContent;
+  const bl = document.getElementById('kpiBalance').textContent;
+  const nv = document.getElementById('kpiNumVentas').textContent;
+  const tp = document.getElementById('kpiTicket').textContent;
+
+  let egresosDetalle = '';
+  document.querySelectorAll('#tbodyEgresos tr:not(:last-child)').forEach(fila => {
+    const celdas = fila.querySelectorAll('td');
+    if (celdas.length >= 3) {
+      const cat   = celdas[0].textContent.trim();
+      const monto = celdas[1].textContent.trim();
+      const pct   = celdas[2].textContent.trim();
+      egresosDetalle += `  ${cat.padEnd(20)} ${monto.padStart(12)}  (${pct})\n`;
+    }
+  });
+
+  const sep1 = '='.repeat(45);
+  const sep2 = '-'.repeat(45);
+  const txt = [
+    'REPORTE DE VENTAS — La Mina Itana',
+    'Período: ' + periodo,
+    sep1,
+    'Venta Total    : ' + vt,
+    'Egresos        : ' + eg,
+    'Balance        : ' + bl,
+    'N° Ventas      : ' + nv,
+    'Venta Promedio : ' + tp,
+    '',
+    'EGRESOS POR CATEGORIA:',
+    sep2,
+    egresosDetalle || '  Sin egresos registrados',
+    'Generado el ' + new Date().toLocaleString('es-PE'),
+  ].join('\n');
+
+  const blob = new Blob([txt], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'reporte_' + periodo.replace(' ', '_') + '.txt';
+  a.click();
+}
+
+actualizarDashboard();
+</script>
+{% endblock %}
