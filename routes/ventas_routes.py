@@ -52,7 +52,6 @@ def api_productos():
 @ventas_bp.route('/eliminar/<int:venta_id>', methods=['POST'])
 @login_requerido
 def eliminar(venta_id):
-    from utils.auth import solo_admin
     if session.get('rol') != 'admin':
         flash('Solo el administrador puede eliminar ventas.', 'danger')
         return redirect(url_for('ventas.index'))
@@ -62,8 +61,18 @@ def eliminar(venta_id):
         flash('Venta no encontrada.', 'danger')
         return redirect(url_for('ventas.index'))
 
-    from datetime import date
-    if venta['fecha'].date() != date.today():
+    from datetime import datetime, timezone, timedelta
+    zona_peru = timezone(timedelta(hours=-5))
+    hoy_peru = datetime.now(zona_peru).date()
+    fecha_venta = venta['fecha']
+    
+    # Si la fecha no tiene zona horaria, la tratamos como UTC y convertimos
+    if fecha_venta.tzinfo is None:
+        fecha_venta = fecha_venta.replace(tzinfo=timezone.utc).astimezone(zona_peru).date()
+    else:
+        fecha_venta = fecha_venta.astimezone(zona_peru).date()
+
+    if fecha_venta != hoy_peru:
         flash('Solo se pueden eliminar ventas realizadas el mismo día.', 'danger')
         return redirect(url_for('ventas.index'))
 
