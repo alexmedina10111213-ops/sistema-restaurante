@@ -1,3 +1,6 @@
+import os
+os.environ['TZ'] = 'America/Lima'
+
 from flask import Flask, redirect, url_for, session
 from flask_session import Session
 from config.settings import SECRET_KEY

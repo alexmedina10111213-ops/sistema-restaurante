@@ -4,7 +4,10 @@ from config.settings import DB_CONFIG
 def get_connection():
     config = DB_CONFIG.copy()
     config['cursorclass'] = pymysql.cursors.DictCursor
-    return pymysql.connect(**config)
+    conn = pymysql.connect(**config)
+    with conn.cursor() as cur:
+        cur.execute("SET time_zone = '-05:00'")
+    return conn
 
 def init_db():
     """Crea la base de datos y todas las tablas si no existen."""
@@ -54,7 +57,6 @@ def init_db():
                 FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
             )
         """)
-        # Migración segura: agregar columna si no existe
         cur.execute("""
             SELECT COUNT(*) as cnt
             FROM information_schema.COLUMNS
