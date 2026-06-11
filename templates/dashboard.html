@@ -35,7 +35,7 @@
     </select>
 
     <button onclick="exportarReporte()"
-            class="bg-white border border-gray-300 text-gray-600 px-3 py-2 rounded-lg text-sm hover:bg-gray-50 shadow-sm flex items-center gap-1">
+            class="bg-white border border-gray-300 text-gray-600 px-3 py-2 rounded-lg text-sm hover:bg-gray-50 shadow-sm flex items-center gap-1 w-full sm:w-auto justify-center">
       ⬇ Exportar
     </button>
   </div>
@@ -43,77 +43,83 @@
 
 <!-- KPIs -->
 <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
-  <div class="lg:col-span-2 bg-gradient-to-br from-green-400 to-emerald-600 text-white rounded-xl p-4 shadow">
+  <div class="col-span-2 bg-gradient-to-br from-green-400 to-emerald-600 text-white rounded-xl p-4 shadow">
     <p class="text-xs font-semibold uppercase tracking-wide opacity-80">Venta Total</p>
-    <p class="text-3xl font-bold mt-1" id="kpiVentaTotal">—</p>
+    <p class="text-2xl sm:text-3xl font-bold mt-1" id="kpiVentaTotal">—</p>
     <p class="text-xs opacity-70 mt-1" id="kpiNumVentas">— ventas</p>
   </div>
   <div class="bg-gradient-to-br from-red-400 to-rose-600 text-white rounded-xl p-4 shadow">
     <p class="text-xs font-semibold uppercase tracking-wide opacity-80">Egresos</p>
-    <p class="text-2xl font-bold mt-1" id="kpiEgresos">—</p>
+    <p class="text-xl sm:text-2xl font-bold mt-1" id="kpiEgresos">—</p>
   </div>
   <div class="bg-gradient-to-br from-blue-400 to-indigo-600 text-white rounded-xl p-4 shadow">
     <p class="text-xs font-semibold uppercase tracking-wide opacity-80">Balance</p>
-    <p class="text-2xl font-bold mt-1" id="kpiBalance">—</p>
+    <p class="text-xl sm:text-2xl font-bold mt-1" id="kpiBalance">—</p>
   </div>
   <div class="bg-white border border-gray-100 rounded-xl p-4 shadow-sm">
     <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Venta Promedio</p>
-    <p class="text-2xl font-bold text-yellow-600 mt-1" id="kpiTicket">—</p>
+    <p class="text-xl sm:text-2xl font-bold text-yellow-600 mt-1" id="kpiTicket">—</p>
   </div>
   <div class="bg-white border border-gray-100 rounded-xl p-4 shadow-sm">
     <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Venta Máx.</p>
-    <p class="text-2xl font-bold text-purple-600 mt-1" id="kpiMax">—</p>
+    <p class="text-xl sm:text-2xl font-bold text-purple-600 mt-1" id="kpiMax">—</p>
   </div>
 </div>
 
 <!-- Fila 1: Barras mensuales + Líneas diarias -->
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
-  <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+  <div class="bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-gray-100">
     <div class="flex items-center justify-between mb-3">
-      <h3 class="font-semibold text-gray-700">📅 Ventas Mensuales</h3>
+      <h3 class="font-semibold text-gray-700 text-sm sm:text-base">📅 Ventas Mensuales</h3>
       <span class="text-xs text-gray-400" id="lblAnioMensual"></span>
     </div>
-    <canvas id="chartMensual" height="220"></canvas>
+    <div class="overflow-x-auto">
+      <div class="min-w-[300px]">
+        <canvas id="chartMensual" height="220"></canvas>
+      </div>
+    </div>
   </div>
-  <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+  <div class="bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-gray-100">
     <div class="flex items-center justify-between mb-3">
-      <h3 class="font-semibold text-gray-700">📈 Ventas Diarias</h3>
+      <h3 class="font-semibold text-gray-700 text-sm sm:text-base">📈 Ventas Diarias</h3>
       <span class="text-xs text-gray-400" id="lblMesDiario"></span>
     </div>
-    <canvas id="chartDiario" height="220"></canvas>
+    <div class="overflow-x-auto">
+      <div class="min-w-[300px]">
+        <canvas id="chartDiario" height="220"></canvas>
+      </div>
+    </div>
   </div>
 </div>
 
 <!-- Fila 2: Dona tipo pago + Barras categoría ventas + Barras usuario -->
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-5">
-  <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 flex flex-col">
-    <h3 class="font-semibold text-gray-700 mb-3">💳 Ventas por Tipo de Pago</h3>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-5">
+  <div class="bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-gray-100 flex flex-col">
+    <h3 class="font-semibold text-gray-700 mb-3 text-sm sm:text-base">💳 Ventas por Tipo de Pago</h3>
     <div class="flex-1 flex items-center justify-center">
       <canvas id="chartTipoPago" height="240"></canvas>
     </div>
   </div>
-  <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
-    <h3 class="font-semibold text-gray-700 mb-3">🍽️ Ventas por Categoría</h3>
+  <div class="bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-gray-100">
+    <h3 class="font-semibold text-gray-700 mb-3 text-sm sm:text-base">🍽️ Ventas por Categoría</h3>
     <canvas id="chartCategoria" height="240"></canvas>
   </div>
-  <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
-    <h3 class="font-semibold text-gray-700 mb-3">👤 Ventas por Cajero</h3>
+  <div class="bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-gray-100 sm:col-span-2 lg:col-span-1">
+    <h3 class="font-semibold text-gray-700 mb-3 text-sm sm:text-base">👤 Ventas por Cajero</h3>
     <canvas id="chartUsuario" height="240"></canvas>
   </div>
 </div>
 
-<!-- Fila 3: Egresos por Categoría (dona pequeña) + Tabla detalle -->
+<!-- Fila 3: Egresos por Categoría (dona) + Tabla detalle -->
 <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
-  <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
-    <h3 class="font-semibold text-gray-700 mb-3">💸 Egresos por Categoría</h3>
-    <!-- Contenedor con altura fija para que la dona no crezca -->
+  <div class="bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-gray-100">
+    <h3 class="font-semibold text-gray-700 mb-3 text-sm sm:text-base">💸 Egresos por Categoría</h3>
     <div class="flex items-center justify-center" style="height:240px;">
       <canvas id="chartEgresosCategoria"></canvas>
     </div>
   </div>
-  <!-- Tabla resumen -->
-  <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 flex flex-col">
-    <h3 class="font-semibold text-gray-700 mb-3">📋 Detalle de Egresos</h3>
+  <div class="bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-gray-100 flex flex-col">
+    <h3 class="font-semibold text-gray-700 mb-3 text-sm sm:text-base">📋 Detalle de Egresos</h3>
     <div class="flex-1 overflow-auto">
       <table class="w-full text-sm">
         <thead>
@@ -367,7 +373,6 @@ async function cargarUsuario(qs) {
   });
 }
 
-// ── Egresos por Categoría (dona tamaño controlado) ────────────────────────
 async function cargarEgresosCategoria(qs) {
   const r = await fetch(`/api/dashboard/egresos-categoria?${qs}`);
   const d = await r.json();
@@ -392,7 +397,6 @@ async function cargarEgresosCategoria(qs) {
   const coloresEgresos = [COLORS.red, COLORS.orange, COLORS.yellow, COLORS.purple, COLORS.teal, COLORS.pink, COLORS.blue];
   const totalEgresos = d.reduce((s, x) => s + x.total, 0);
 
-  // Tabla
   tbody.innerHTML = d.map((x, i) => {
     const pct = totalEgresos > 0 ? (x.total / totalEgresos * 100).toFixed(1) : '0.0';
     const color = coloresEgresos[i % coloresEgresos.length];
@@ -413,7 +417,6 @@ async function cargarEgresosCategoria(qs) {
     <td class="py-2 text-right text-gray-500">100%</td>
   </tr>`;
 
-  // Plugin porcentajes
   const pctPluginEgresos = {
     id: 'doughnutPctEgresos',
     afterDatasetDraw(chart) {
@@ -450,7 +453,7 @@ async function cargarEgresosCategoria(qs) {
     },
     options: {
       responsive: true,
-      maintainAspectRatio: false,  // <-- clave: respeta el contenedor div con height fijo
+      maintainAspectRatio: false,
       cutout: '55%',
       plugins: {
         legend: { position: 'bottom', labels: { padding: 8, font: { size: 11 }, boxWidth: 12 } },

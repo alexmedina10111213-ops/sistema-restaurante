@@ -1,68 +1,89 @@
 {% extends 'base.html' %}
 {% block title %}Egresos{% endblock %}
 {% block content %}
-<div class="flex items-center justify-between mb-6">
+
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
   <h2 class="text-2xl font-bold text-gray-800">💸 Gestión de Egresos</h2>
   <button onclick="document.getElementById('modalCrear').classList.remove('hidden')"
-          class="bg-red-500 hover:bg-red-600 text-white font-semibold px-4 py-2 rounded-lg">
+          class="bg-red-500 hover:bg-red-600 text-white font-semibold px-4 py-2 rounded-lg w-full sm:w-auto">
     + Registrar Egreso
   </button>
 </div>
 
 <!-- Filtro por fechas -->
-<form method="GET" class="bg-white rounded-xl p-4 shadow-sm border border-gray-100 mb-6 flex gap-4 items-end">
-  <div>
+<form method="GET"
+      class="bg-white rounded-xl p-4 shadow-sm border border-gray-100 mb-6
+             flex flex-col sm:flex-row gap-3 sm:items-end">
+  <div class="flex-1">
     <label class="text-xs text-gray-500 block mb-1">Desde</label>
     <input type="date" name="fecha_inicio" value="{{ fecha_inicio or '' }}"
-           class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none">
+           class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none">
   </div>
-  <div>
+  <div class="flex-1">
     <label class="text-xs text-gray-500 block mb-1">Hasta</label>
     <input type="date" name="fecha_fin" value="{{ fecha_fin or '' }}"
-           class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none">
+           class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none">
   </div>
-  <button type="submit" class="bg-gray-800 text-white px-4 py-2 rounded-lg text-sm hover:bg-gray-700">Filtrar</button>
-  <a href="{{ url_for('egresos.index') }}" class="text-sm text-gray-400 hover:text-gray-600 py-2">Limpiar</a>
+  <div class="flex gap-2">
+    <button type="submit"
+            class="bg-gray-800 text-white px-4 py-2 rounded-lg text-sm hover:bg-gray-700 flex-1 sm:flex-none">
+      Filtrar
+    </button>
+    <a href="{{ url_for('egresos.index') }}"
+       class="text-sm text-gray-400 hover:text-gray-600 py-2 px-2 flex-1 sm:flex-none text-center">
+      Limpiar
+    </a>
+  </div>
 </form>
 
 <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-  <table class="w-full text-sm">
-    <thead class="bg-gray-50">
-      <tr>
-        <th class="text-left px-4 py-3 text-gray-500">Descripción</th>
-        <th class="text-left px-4 py-3 text-gray-500">Categoría</th>
-        <th class="text-right px-4 py-3 text-gray-500">Monto</th>
-        <th class="text-left px-4 py-3 text-gray-500">Registrado por</th>
-        <th class="text-left px-4 py-3 text-gray-500">Fecha</th>
-        <th class="text-center px-4 py-3 text-gray-500">Acciones</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for e in egresos %}
-      <tr class="border-t border-gray-50 hover:bg-gray-50">
-        <td class="px-4 py-3 text-gray-800">{{ e.descripcion }}</td>
-        <td class="px-4 py-3"><span class="bg-orange-100 text-orange-700 text-xs px-2 py-0.5 rounded-full">{{ e.categoria }}</span></td>
-        <td class="px-4 py-3 text-right font-semibold text-red-500">S/ {{ "%.2f"|format(e.monto|float) }}</td>
-        <td class="px-4 py-3 text-gray-500">{{ e.registrado_por }}</td>
-        <td class="px-4 py-3 text-gray-400 text-xs">{{ e.fecha.strftime('%d/%m/%Y %H:%M') if e.fecha else '' }}</td>
-        <td class="px-4 py-3 text-center">
-          <button onclick="abrirEditar({{ e.id }}, '{{ e.descripcion }}', {{ e.monto }}, '{{ e.categoria }}')"
-                  class="text-blue-500 hover:text-blue-700 text-xs font-medium mr-2">Editar</button>
-          <form method="POST" action="{{ url_for('egresos.eliminar', eid=e.id) }}" class="inline"
-                onsubmit="return confirm('¿Eliminar este egreso?')">
-            <button class="text-red-500 hover:text-red-700 text-xs font-medium">Eliminar</button>
-          </form>
-        </td>
-      </tr>
-      {% else %}
-      <tr><td colspan="6" class="px-4 py-8 text-center text-gray-400">Sin egresos registrados</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm min-w-[600px]">
+      <thead class="bg-gray-50">
+        <tr>
+          <th class="text-left px-4 py-3 text-gray-500">Descripción</th>
+          <th class="text-left px-4 py-3 text-gray-500">Categoría</th>
+          <th class="text-right px-4 py-3 text-gray-500">Monto</th>
+          <th class="text-left px-4 py-3 text-gray-500 hidden md:table-cell">Registrado por</th>
+          <th class="text-left px-4 py-3 text-gray-500 hidden sm:table-cell">Fecha</th>
+          <th class="text-center px-4 py-3 text-gray-500">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in egresos %}
+        <tr class="border-t border-gray-50 hover:bg-gray-50">
+          <td class="px-4 py-3 text-gray-800">{{ e.descripcion }}</td>
+          <td class="px-4 py-3">
+            <span class="bg-orange-100 text-orange-700 text-xs px-2 py-0.5 rounded-full">{{ e.categoria }}</span>
+          </td>
+          <td class="px-4 py-3 text-right font-semibold text-red-500">
+            S/ {{ "%.2f"|format(e.monto|float) }}
+          </td>
+          <td class="px-4 py-3 text-gray-500 hidden md:table-cell">{{ e.registrado_por }}</td>
+          <td class="px-4 py-3 text-gray-400 text-xs hidden sm:table-cell">
+            {{ e.fecha.strftime('%d/%m/%Y %H:%M') if e.fecha else '' }}
+          </td>
+          <td class="px-4 py-3 text-center">
+            <button onclick="abrirEditar({{ e.id }}, '{{ e.descripcion }}', {{ e.monto }}, '{{ e.categoria }}')"
+                    class="text-blue-500 hover:text-blue-700 text-xs font-medium mr-2">Editar</button>
+            <form method="POST" action="{{ url_for('egresos.eliminar', eid=e.id) }}" class="inline"
+                  onsubmit="return confirm('¿Eliminar este egreso?')">
+              <button class="text-red-500 hover:text-red-700 text-xs font-medium">Eliminar</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6" class="px-4 py-8 text-center text-gray-400">Sin egresos registrados</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </div>
 
 <!-- Modal Crear -->
-<div id="modalCrear" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+<div id="modalCrear" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
   <div class="bg-white rounded-xl p-6 w-full max-w-md shadow-xl">
     <h3 class="font-bold text-gray-800 mb-4">Registrar Egreso</h3>
     <form method="POST" action="{{ url_for('egresos.crear') }}" class="space-y-3">
@@ -78,14 +99,15 @@
       <div class="flex gap-2 pt-2">
         <button type="button" onclick="document.getElementById('modalCrear').classList.add('hidden')"
                 class="flex-1 border border-gray-300 py-2 rounded-lg text-sm">Cancelar</button>
-        <button type="submit" class="flex-1 bg-red-500 hover:bg-red-600 text-white font-semibold py-2 rounded-lg text-sm">Registrar</button>
+        <button type="submit"
+                class="flex-1 bg-red-500 hover:bg-red-600 text-white font-semibold py-2 rounded-lg text-sm">Registrar</button>
       </div>
     </form>
   </div>
 </div>
 
 <!-- Modal Editar -->
-<div id="modalEditar" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+<div id="modalEditar" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
   <div class="bg-white rounded-xl p-6 w-full max-w-md shadow-xl">
     <h3 class="font-bold text-gray-800 mb-4">Editar Egreso</h3>
     <form id="formEditar" method="POST" class="space-y-3">
@@ -101,11 +123,13 @@
       <div class="flex gap-2 pt-2">
         <button type="button" onclick="document.getElementById('modalEditar').classList.add('hidden')"
                 class="flex-1 border border-gray-300 py-2 rounded-lg text-sm">Cancelar</button>
-        <button type="submit" class="flex-1 bg-red-500 hover:bg-red-600 text-white font-semibold py-2 rounded-lg text-sm">Actualizar</button>
+        <button type="submit"
+                class="flex-1 bg-red-500 hover:bg-red-600 text-white font-semibold py-2 rounded-lg text-sm">Actualizar</button>
       </div>
     </form>
   </div>
 </div>
+
 <script>
 function abrirEditar(id, desc, monto, cat) {
   document.getElementById('formEditar').action = `/egresos/editar/${id}`;

@@ -1,13 +1,15 @@
 {% extends 'base.html' %}
 {% block title %}Ventas{% endblock %}
 {% block content %}
-<div class="mb-6">
+
+<div class="mb-4">
   <h2 class="text-2xl font-bold text-gray-800">🧾 Punto de Venta</h2>
 </div>
+
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
   <!-- Panel izquierdo: Productos -->
-  <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+  <div class="bg-white rounded-xl p-4 sm:p-6 shadow-sm border border-gray-100">
     <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
       <h3 class="font-semibold text-gray-700">Seleccionar productos</h3>
       <div class="flex items-center gap-2">
@@ -16,6 +18,7 @@
                class="border border-gray-300 rounded-lg px-3 py-1 w-20 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-400">
       </div>
     </div>
+
     <input type="text" id="buscarProducto" placeholder="Buscar producto..."
            class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm mb-3 focus:outline-none focus:ring-2 focus:ring-yellow-300">
 
@@ -43,7 +46,8 @@
       </button>
     </div>
 
-    <div id="listaProductos" class="grid grid-cols-2 gap-2 max-h-96 overflow-y-auto">
+    <!-- Grid de productos: 1 col en xs, 2 en sm+ -->
+    <div id="listaProductos" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-96 overflow-y-auto">
       {% for p in productos %}
       <button onclick="agregarProducto({{ p.id }}, '{{ p.nombre }}', {{ p.precio }})"
               data-cat="{{ p.categoria }}"
@@ -57,8 +61,9 @@
   </div>
 
   <!-- Panel derecho: Carrito -->
-  <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100 flex flex-col">
+  <div class="bg-white rounded-xl p-4 sm:p-6 shadow-sm border border-gray-100 flex flex-col">
     <h3 class="font-semibold text-gray-700 mb-4">🛒 Pedido actual</h3>
+
     <div id="carrito" class="flex-1 space-y-2 min-h-32">
       <p class="text-gray-400 text-sm text-center py-8" id="carritoVacio">Agrega productos para comenzar</p>
     </div>
@@ -67,7 +72,7 @@
       <!-- Tipo de pago -->
       <div>
         <label class="block text-sm font-medium text-gray-600 mb-1">💳 Tipo de pago</label>
-        <div class="grid grid-cols-4 gap-1" id="tipoPagoSelector">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1" id="tipoPagoSelector">
           <button type="button" onclick="seleccionarPago('efectivo')" data-pago="efectivo"
                   class="pago-btn py-2 rounded-lg text-xs font-semibold border-2 border-green-500 bg-green-50 text-green-700">
             💵 Efectivo
@@ -91,6 +96,7 @@
         <span class="font-semibold text-gray-700">Total:</span>
         <span class="text-2xl font-bold text-green-600" id="totalVenta">S/ 0.00</span>
       </div>
+
       <div class="flex gap-2">
         <button onclick="limpiarCarrito()"
                 class="flex-1 border border-gray-300 text-gray-600 py-3 rounded-lg hover:bg-gray-50 transition text-sm">
@@ -107,19 +113,19 @@
 </div>
 
 <!-- Historial de ventas -->
-<div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100 mt-6">
+<div class="bg-white rounded-xl p-4 sm:p-6 shadow-sm border border-gray-100 mt-6">
   <h3 class="font-semibold text-gray-700 mb-4">📋 Ventas registradas hoy</h3>
   <div class="overflow-x-auto">
-    <table class="w-full text-sm">
+    <table class="w-full text-sm min-w-[540px]">
       <thead>
         <tr class="border-b border-gray-100">
           <th class="text-left py-2 px-2 text-gray-500">ID</th>
           <th class="text-left py-2 px-2 text-gray-500">Mesa</th>
-          <th class="text-left py-2 px-2 text-gray-500">Cajero</th>
+          <th class="text-left py-2 px-2 text-gray-500 hidden sm:table-cell">Cajero</th>
           <th class="text-left py-2 px-2 text-gray-500">Pago</th>
           <th class="text-right py-2 px-2 text-gray-500">Total</th>
-          <th class="text-left py-2 px-2 text-gray-500">Fecha</th>
-          <th class="text-left py-2 px-2 text-gray-500">Hora</th>
+          <th class="text-left py-2 px-2 text-gray-500 hidden md:table-cell">Fecha</th>
+          <th class="text-left py-2 px-2 text-gray-500 hidden md:table-cell">Hora</th>
           {% if session.rol == 'admin' %}
           <th class="text-center py-2 px-2 text-gray-500">Acciones</th>
           {% endif %}
@@ -130,7 +136,7 @@
         <tr class="border-b border-gray-50 hover:bg-gray-50">
           <td class="py-2 px-2 text-gray-400">#{{ v.id }}</td>
           <td class="py-2 px-2">Mesa {{ v.numero_mesa }}</td>
-          <td class="py-2 px-2 text-gray-600">{{ v.cajero }}</td>
+          <td class="py-2 px-2 text-gray-600 hidden sm:table-cell">{{ v.cajero }}</td>
           <td class="py-2 px-2">
             {% set iconos = {'efectivo': '💵', 'tarjeta': '💳', 'yape': '📱', 'plin': '📲'} %}
             {% set labels = {'efectivo': 'Efectivo', 'tarjeta': 'Tarjeta', 'yape': 'Yape', 'plin': 'Plin'} %}
@@ -138,16 +144,18 @@
               {{ iconos.get(v.tipo_pago, '💵') }} {{ labels.get(v.tipo_pago, 'Efectivo') }}
             </span>
           </td>
-          <td class="py-2 px-2 text-right font-semibold text-green-600">S/ {{ "%.2f"|format(v.total|float) }}</td>
-          <td class="py-2 px-2 text-gray-500 text-xs whitespace-nowrap">
+          <td class="py-2 px-2 text-right font-semibold text-green-600">
+            S/ {{ "%.2f"|format(v.total|float) }}
+          </td>
+          <td class="py-2 px-2 text-gray-500 text-xs whitespace-nowrap hidden md:table-cell">
             {{ v.fecha.strftime('%d/%m/%Y') if v.fecha else '' }}
           </td>
-          <td class="py-2 px-2 text-gray-400 text-xs whitespace-nowrap">
+          <td class="py-2 px-2 text-gray-400 text-xs whitespace-nowrap hidden md:table-cell">
             {{ v.fecha.strftime('%H:%M') if v.fecha else '' }}
           </td>
           {% if session.rol == 'admin' %}
           <td class="py-2 px-2 text-center">
-            <div class="flex items-center justify-center gap-1">
+            <div class="flex items-center justify-center gap-1 flex-wrap">
               <button onclick="verDetalle({{ v.id }})"
                       class="text-blue-500 hover:text-blue-700 text-xs font-medium px-2 py-1 rounded hover:bg-blue-50 transition">
                 🔍 Detalle
@@ -178,29 +186,31 @@
 <!-- Modal Detalle Venta -->
 <div id="modalDetalle" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
   <div class="bg-white rounded-xl shadow-xl w-full max-w-lg">
-    <div class="flex items-center justify-between p-5 border-b border-gray-100">
+    <div class="flex items-center justify-between p-4 sm:p-5 border-b border-gray-100">
       <h3 class="font-bold text-gray-800 text-lg" id="modalTitulo">Detalle de Venta</h3>
       <button onclick="cerrarDetalle()" class="text-gray-400 hover:text-gray-600 text-2xl leading-none">&times;</button>
     </div>
-    <div class="p-5">
-      <div id="modalInfo" class="flex flex-wrap gap-3 mb-4 text-sm text-gray-500"></div>
-      <table class="w-full text-sm">
-        <thead>
-          <tr class="border-b border-gray-100">
-            <th class="text-left py-2 text-gray-500">Producto</th>
-            <th class="text-center py-2 text-gray-500">Cant.</th>
-            <th class="text-right py-2 text-gray-500">P. Unit.</th>
-            <th class="text-right py-2 text-gray-500">Subtotal</th>
-          </tr>
-        </thead>
-        <tbody id="modalItems"></tbody>
-      </table>
+    <div class="p-4 sm:p-5">
+      <div id="modalInfo" class="flex flex-wrap gap-2 mb-4 text-sm text-gray-500"></div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm min-w-[320px]">
+          <thead>
+            <tr class="border-b border-gray-100">
+              <th class="text-left py-2 text-gray-500">Producto</th>
+              <th class="text-center py-2 text-gray-500">Cant.</th>
+              <th class="text-right py-2 text-gray-500">P. Unit.</th>
+              <th class="text-right py-2 text-gray-500">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody id="modalItems"></tbody>
+        </table>
+      </div>
       <div class="border-t border-gray-100 mt-3 pt-3 flex justify-between font-bold text-gray-800">
         <span>Total</span>
         <span id="modalTotal" class="text-green-600"></span>
       </div>
     </div>
-    <div class="p-5 pt-0">
+    <div class="p-4 sm:p-5 pt-0">
       <button onclick="cerrarDetalle()"
               class="w-full border border-gray-300 text-gray-600 py-2 rounded-lg hover:bg-gray-50 transition text-sm">
         Cerrar
@@ -241,7 +251,6 @@ function cerrarDetalle() {
   document.getElementById('modalDetalle').classList.add('hidden');
 }
 
-// Cerrar al hacer click fuera del modal
 document.getElementById('modalDetalle').addEventListener('click', function(e) {
   if (e.target === this) cerrarDetalle();
 });

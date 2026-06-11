@@ -10,14 +10,36 @@
 <body class="bg-gray-100 min-h-screen flex">
 
   {% if session.usuario_id %}
-  <aside class="w-64 bg-gray-900 text-white min-h-screen flex flex-col fixed left-0 top-0 z-10">
+
+  <!-- Overlay para cerrar sidebar en móvil -->
+  <div id="sidebarOverlay"
+       class="fixed inset-0 bg-black bg-opacity-50 z-20 hidden lg:hidden"
+       onclick="closeSidebar()"></div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar"
+         class="w-64 bg-gray-900 text-white min-h-screen flex flex-col
+                fixed left-0 top-0 z-30
+                -translate-x-full lg:translate-x-0
+                transition-transform duration-300 ease-in-out">
+
     <div class="p-6 border-b border-gray-700">
-      <h1 class="text-xl font-bold text-yellow-400">🍽️ La Mina Itana</h1>
-      <p class="text-xs text-gray-400 mt-1">{{ session.nombre }}</p>
-      <span class="text-xs px-2 py-0.5 rounded {% if session.rol == 'admin' %}bg-red-700 text-red-100{% else %}bg-blue-700 text-blue-100{% endif %}">
-        {{ session.rol }}
-      </span>
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-xl font-bold text-yellow-400">🍽️ La Mina Itana</h1>
+          <p class="text-xs text-gray-400 mt-1">{{ session.nombre }}</p>
+          <span class="text-xs px-2 py-0.5 rounded {% if session.rol == 'admin' %}bg-red-700 text-red-100{% else %}bg-blue-700 text-blue-100{% endif %}">
+            {{ session.rol }}
+          </span>
+        </div>
+        <!-- Botón cerrar sidebar (solo móvil) -->
+        <button onclick="closeSidebar()"
+                class="lg:hidden text-gray-400 hover:text-white p-1">
+          ✕
+        </button>
+      </div>
     </div>
+
     <nav class="flex-1 p-4 space-y-1">
       <a href="{{ url_for('ventas.index') }}"
          class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-700 transition
@@ -47,6 +69,7 @@
       </a>
       {% endif %}
     </nav>
+
     <div class="p-4 border-t border-gray-700">
       <a href="{{ url_for('auth.logout') }}"
          class="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-red-700 transition text-red-300 hover:text-white">
@@ -54,7 +77,20 @@
       </a>
     </div>
   </aside>
-  <main class="ml-64 flex-1 p-6">
+
+  <!-- Contenido principal -->
+  <div class="flex-1 flex flex-col min-w-0 lg:ml-64">
+
+    <!-- Topbar solo en móvil -->
+    <header class="lg:hidden bg-gray-900 text-white px-4 py-3 flex items-center gap-3 sticky top-0 z-10">
+      <button onclick="openSidebar()" class="text-gray-300 hover:text-white text-xl leading-none">
+        ☰
+      </button>
+      <span class="text-yellow-400 font-bold">🍽️ La Mina Itana</span>
+    </header>
+
+    <main class="flex-1 p-4 sm:p-6">
+
   {% else %}
   <main class="flex-1">
   {% endif %}
@@ -62,7 +98,7 @@
     {% if request.endpoint != 'auth.login' %}
       {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
-          <div class="mb-4 space-y-2 p-6">
+          <div class="mb-4 space-y-2">
             {% for category, message in messages %}
               <div class="px-4 py-3 rounded-lg text-sm font-medium
                 {% if category == 'success' %}bg-green-100 text-green-800 border border-green-200
@@ -78,7 +114,22 @@
     {% endif %}
 
     {% block content %}{% endblock %}
-  </main>
+
+    </main>
+  </div>
+
+  {% if session.usuario_id %}
+  <script>
+    function openSidebar() {
+      document.getElementById('sidebar').classList.remove('-translate-x-full');
+      document.getElementById('sidebarOverlay').classList.remove('hidden');
+    }
+    function closeSidebar() {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebarOverlay').classList.add('hidden');
+    }
+  </script>
+  {% endif %}
 
 </body>
 </html>
